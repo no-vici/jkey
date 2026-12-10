@@ -25,6 +25,14 @@ brew install jkey
 brew install --cask jkey
 ```
 
+### Arch Linux / Manjaro (`makepkg`)
+
+```sh
+git clone https://github.com/no-vici/jkey.git
+cd jkey
+./scripts/arch-install.sh
+```
+
 ### From Source (Cargo)
 
 ```sh
