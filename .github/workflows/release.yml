@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  macos-universal:
+    name: Build macOS Universal DMG
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Rust targets
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Build universal binary
+        run: |
+          cargo build --release --target aarch64-apple-darwin
+          cargo build --release --target x86_64-apple-darwin
+          mkdir -p dist/dmg
+          lipo -create \
+            target/aarch64-apple-darwin/release/jkey \
+            target/x86_64-apple-darwin/release/jkey \
+            -output dist/dmg/jkey
+
+      - name: Create DMG
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          DMG_NAME="jkey-${VERSION}-universal-apple-darwin.dmg"
+          hdiutil create -volname "jkey" -srcfolder dist/dmg -ov -format UDZO "$DMG_NAME"
+          shasum -a 256 "$DMG_NAME" > "${DMG_NAME}.sha256"
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            jkey-*-universal-apple-darwin.dmg
+            jkey-*-universal-apple-darwin.dmg.sha256
+
+      - name: Update Cask version and sha256
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          DMG_NAME="jkey-${VERSION}-universal-apple-darwin.dmg"
+          DMG_SHA256=$(awk '{print $1}' "${DMG_NAME}.sha256")
+
+          git fetch origin main
+          git checkout main
+          if [[ -f Casks/jkey.rb ]]; then
+            sed -i '' "s/^  version \".*\"/  version \"${VERSION}\"/" Casks/jkey.rb
+            sed -i '' "s/^  sha256 \".*\"/  sha256 \"${DMG_SHA256}\"/" Casks/jkey.rb
+
+            if ! git diff --quiet Casks/jkey.rb; then
+              git config user.name "github-actions[bot]"
+              git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+              git add Casks/jkey.rb
+              git commit -m "chore(cask): update jkey to v${VERSION} [skip ci]"
+              git push origin main
+            fi
+          fi

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <!-- Outer Keycap Base (3D Bevel) -->
+  <rect x="8" y="8" width="112" height="112" rx="22" fill="#27272a" stroke="#f59e0b" stroke-width="4"/>
+  <!-- Keycap Top Surface -->
+  <rect x="18" y="14" width="92" height="88" rx="14" fill="#18181b" stroke="#52525b" stroke-width="2.5"/>
+
+  <!-- Jump arc + arrowhead -->
+  <path d="M34 72 C34 46, 74 42, 86 58" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+  <path d="M77 60 L88 60 L87 49" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Destination directory dot -->
+  <circle cx="92" cy="70" r="5" fill="#e4e4e7"/>
+
+  <!-- Keycap Label -->
+  <text x="64" y="114" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="bold" fill="#f59e0b" letter-spacing="1.5">JKEY</text>
+</svg>

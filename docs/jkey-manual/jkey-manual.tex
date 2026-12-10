@@ -1,0 +1,143 @@
+\setuppapersize[A4]
+\setuplayout[
+  location=middle,
+  width=middle,
+  height=middle,
+  topspace=0.95cm,
+  bottomspace=1.5cm,
+  header=0.6cm,
+  headerdistance=1.0cm
+]
+
+\setupbodyfont[pagella, 11pt]
+\setuphead[section][style=\bfa]
+\setuphead[title][align=middle]
+\setupitemize[each][indentnext=no]
+
+\setupinteraction[
+  state=start,
+  title={Jkey Manual},
+  subtitle={Zero-bloat, fast frecency directory jumper for Zsh and Fish (Version 0.1.0)},
+  author={no-vici},
+  subject={User manual and CLI reference for jkey},
+  keyword={jkey, zoxide, Rust, zsh, fish, frecency, manual},
+]
+
+\placebookmarks[section,subsection]
+\setupinteractionscreen[option=bookmark]
+
+% Keycaps follow Foliokey/Sioyek's TikZ macro. Needs ConTeXt's TikZ module (PGF).
+\usemodule[tikz]
+\usetikzlibrary[backgrounds,calc]
+
+\def\keystroke#1{%
+  \starttikzpicture[baseline=(key.base), very thin, line cap=round, black, rounded corners=0pt]%
+    \node [draw, fill=white, fill opacity=1, rectangle, rounded corners=2pt, inner sep=1pt, minimum width=1.2em, font=\ss\tfx] (key) {#1\strut};
+    \startscope[on background layer]
+      \draw [rounded corners=1pt, fill=white] ($ (key.north west) + (-2pt, 2pt) $) rectangle ($ (key.south east) + (2pt, -2pt) $);
+      \fill [gray!60] ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $)
+                  -- ($ (key.south east) + (1pt, -2pt) $)  -- ($ (key.south east) + (-2pt, 0.1pt) $) -- cycle;
+      \fill [gray!60] ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $)
+                  -- ($ (key.north east) + (2pt, 1pt) $)    -- ($ (key.north east) + (-0.1pt, -2pt) $) -- cycle;
+    \stopscope
+    \draw ($ (key.north west) + (0.1pt, -2pt) $) -- ($ (key.north west) + (-2pt, 1pt) $);
+    \draw ($ (key.north west) + (2pt, -0.1pt) $) -- ($ (key.north west) + (-1pt, 2pt) $);
+    \draw ($ (key.north east) + (-0.1pt, -2pt) $) -- ($ (key.north east) + (2pt, 1pt) $);
+    \draw ($ (key.north east) + (-2pt, -0.1pt) $) -- ($ (key.north east) + (1pt, 2pt) $);
+    \draw ($ (key.south west) + (0.1pt, 2pt) $) -- ($ (key.south west) + (-2pt, -1pt) $);
+    \draw ($ (key.south west) + (2pt, 0.1pt) $) -- ($ (key.south west) + (-1pt, -2pt) $);
+    \draw ($ (key.south east) + (-0.1pt, 2pt) $) -- ($ (key.south east) + (2pt, -1pt) $);
+    \draw ($ (key.south east) + (-2pt, 0.1pt) $) -- ($ (key.south east) + (-1pt, -2pt) $);
+  \stoptikzpicture%
+}
+
+% Define page number with keystroke style.
+\def\pagenum#1{%
+  \keystroke{#1}%
+}
+\setuppagenumbering[state=start, location={header,middle}, command=\pagenum]
+
+\startluacode
+  interfaces.definecommand("keycombo", {
+    arguments = { { "content", "string" } },
+    macro = function(spec)
+      local first = true
+      for part in string.gmatch(spec, "[^+]+") do
+        if part ~= "" then
+          if not first then context("+") end
+          context("\\keystroke{") context(part) context("}")
+          first = false
+        end
+      end
+    end,
+  })
+\stopluacode
+
+\starttext
+
+\startalignment[middle]
+  \title{Jkey Manual}
+  \blank[small]
+  \midaligned{\externalfigure[../../assets/jkey.svg][width=2.2cm]}
+  \blank[small]
+  \it{Zero-bloat, fast frecency directory jumper for Zsh and Fish.\\
+  Version 0.1.0}
+\stopalignment
+
+\blank[big]
+
+\type{jkey} is a minimal, zero-dependency Rust directory jumper inspired by
+\type{zoxide}, designed for \type{Zsh} and \type{Fish} in the \type{keyish}
+ecosystem. It tracks visited directories in a plain TSV store and ranks matches
+using frecency (frequency + time decay) and right-to-left keyword matching.
+
+\section{Installation}
+
+\subsection{Arch Based Distros}
+\starttyping
+./scripts/arch-install.sh
+\stoptyping
+
+\subsection{macOS (Homebrew)}
+\starttyping
+brew tap no-vici/jkey https://github.com/no-vici/jkey
+brew install jkey
+# or via Cask (universal macOS DMG):
+brew install --cask jkey
+\stoptyping
+
+\subsection{From Source (Cargo)}
+\starttyping
+cargo install --path .
+\stoptyping
+
+\section{Shell Setup}
+
+Add to \type{~/.zshrc}:
+\starttyping
+eval "$(jkey init zsh)"
+\stoptyping
+
+Or for Fish (\type{~/.config/fish/config.fish}):
+\starttyping
+jkey init fish | source
+\stoptyping
+
+\section{Usage}
+
+\startitemize
+  \item \type{j <keywords...>}: Jump to the highest-ranked matching directory.
+  \item \type{ji <keywords...>}: Interactive directory selection via \type{fzf}.
+  \item \type{jkey import <file>}: Import from \type{zsh-z} (\type{db.zo}) or TSV.
+  \item \type{jkey stats}: Show database path and tracked directory count.
+\stopitemize
+
+\section{Configuration}
+
+\startitemize
+  \item \type{JKEY_DATA_DIR}: Custom directory for \type{dirs.tsv}.
+  \item \type{JKEY_MAXAGE}: Maximum total rank before auto-aging (default: \type{10000}).
+  \item \type{JKEY_EXCLUDE_DIRS}: Colon-separated list of directories to exclude.
+\stopitemize
+
+\stoptext

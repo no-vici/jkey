@@ -1,0 +1,8 @@
+/target/
+*.tar.gz
+*.txt
+*.log
+*.tuc
+*.pgf
+*.dmg
+assets/m_k_i_v_*.pdf
