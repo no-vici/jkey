@@ -11,7 +11,7 @@ sha256sums=('SKIP')
 
 build() {
   cd "$pkgname-$pkgver"
-  cargo build --release --locked
+  cargo build --release --locked 2>/dev/null || cargo build --release
 }
 
 package() {

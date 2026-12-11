@@ -10,7 +10,7 @@ __jkey_cd() {{
 }}
 
 __jkey_hook() {{
-    \command jkey add -- "$(__jkey_pwd)" >/dev/null 2>&1 &!
+    \command jkey add -- "$(__jkey_pwd)" >/dev/null 2>&1
 }}
 
 \builtin typeset -ga chpwd_functions
@@ -61,7 +61,7 @@ function __jkey_cd
 end
 
 function __jkey_hook --on-variable PWD
-    command jkey add -- (__jkey_pwd) >/dev/null 2>&1 &
+    command jkey add -- (__jkey_pwd) >/dev/null 2>&1
 end
 
 function __jkey_j

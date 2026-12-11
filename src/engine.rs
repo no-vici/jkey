@@ -34,7 +34,8 @@ pub fn matches_keywords(path: &str, keywords: &[String]) -> bool {
         None => return true,
     };
 
-    let lower = path.to_lowercase();
+    let trimmed = if path == "/" { path } else { path.trim_end_matches(MAIN_SEPARATOR) };
+    let lower = trimmed.to_lowercase();
     let mut slice = lower.as_str();
     let last_lower = last.to_lowercase();
 

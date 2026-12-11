@@ -84,8 +84,9 @@ fn main() {
                 if p == "--" {
                     continue;
                 }
-                if !is_excluded(p) && Path::new(p).is_dir() {
-                    if let Err(e) = add_path(&store_path, p, age) {
+                let norm = if p == "/" { p.as_str() } else { p.trim_end_matches(std::path::MAIN_SEPARATOR) };
+                if !is_excluded(norm) && Path::new(norm).is_dir() {
+                    if let Err(e) = add_path(&store_path, norm, age) {
                         eprintln!("jkey: add failed: {e}");
                         std::process::exit(1);
                     }
@@ -116,10 +117,40 @@ fn main() {
                 }
             }
         }
-        "stats" => {
+        "clean" => {
             let entries = load_entries(&store_path).unwrap_or_default();
+            let mut removed = 0usize;
+            for e in entries {
+                if e.path.starts_with("/mnt") || e.path.starts_with("/media") {
+                    continue;
+                }
+                if !Path::new(&e.path).is_dir() {
+                    if remove_path(&store_path, &e.path).is_ok() {
+                        removed += 1;
+                    }
+                }
+            }
+            println!("Removed {removed} missing directories from {}", store_path.display());
+        }
+        "stats" => {
+            let mut entries = load_entries(&store_path).unwrap_or_default();
             println!("Store: {}", store_path.display());
             println!("Directories: {}", entries.len());
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            entries.sort_by(|a, b| {
+                b.score(now)
+                    .partial_cmp(&a.score(now))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            if !entries.is_empty() {
+                println!("Top 5:");
+                for e in entries.iter().take(5) {
+                    println!("  {:>7.1}  {}", e.score(now), e.path);
+                }
+            }
         }
         "query" => {
             let mut exclude: Option<String> = None;

@@ -12,7 +12,7 @@ Zero-bloat, fast frecency directory jumper for **Zsh** and **Fish**, written in 
 - **Zoxide-style Frecency**: Combines frequency and time decay (`4x` < 1h, `2x` < 1d, `0.5x` < 1w, `0.25x` older).
 - **Smart Keyword Matching**: Right-to-left multi-keyword matching, requiring the final keyword to match the directory basename.
 - **Zsh & Fish Support**: `j` to jump, `ji` for interactive `fzf` selection.
-- **Easy Migration**: `jkey import <file>` imports from `zsh-z` (`db.zo`) or TSV.
+- **Easy Migration**: `jkey import <file>` imports from `zoxide` (`db.zo`), `zsh-z` (`~/.z`), or TSV.
 
 ## Installation
 
@@ -25,7 +25,7 @@ brew install jkey
 brew install --cask jkey
 ```
 
-### Arch Linux / Manjaro (`makepkg`)
+### Arch Based Distros (`makepkg`)
 
 ```sh
 git clone https://github.com/no-vici/jkey.git
